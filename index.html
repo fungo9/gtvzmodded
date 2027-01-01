@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GTVZ HUB - SCRIPTS</title>
+    <link rel="preconnect" href="https://i.postimg.cc">
     <style>
         @font-face {
             font-family: 'SiteFont';
@@ -166,7 +167,6 @@
             transition: 0.2s;
             text-align: center;
             background: rgba(16, 26, 19, 0.78);
-            backdrop-filter: blur(5px);
         }
 
         .channel-card:hover {
@@ -205,7 +205,6 @@
             transition: 0.2s;
             display: flex;
             flex-direction: column;
-            backdrop-filter: blur(8px);
         }
 
         .script-card:hover {
@@ -536,6 +535,17 @@
             .particulas { display: none; }
         }
         button { font-family: inherit; }
+        /* espaço reservado enquanto a imagem carrega */
+        .script-img:not(.carregada) { aspect-ratio: 16 / 9; }
+        .script-img:not(.carregada)::before {
+            content: "Carregando imagem...";
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #00dc5f;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body oncontextmenu="return false;">
@@ -813,7 +823,7 @@
                                         <!-- ABA SCRIPT -->
                                         <div class="tab-pane active" id="scriptPane${index}">
                                             <div class="script-img">
-                                                <img src="${img}" alt="${script.nome}" oncontextmenu="return false;" onerror="this.src='https://i.postimg.cc/Znfb3tPf/file-0000000025f071f598654ef7618e92aa.png'">
+                                                <img decoding="async" src="${img}" alt="${script.nome}" oncontextmenu="return false;" onerror="this.src='https://i.postimg.cc/Znfb3tPf/file-0000000025f071f598654ef7618e92aa.png'">
                                             </div>
                                             ${showBio ? `<div class="bio-text">${script.bio}</div>` : ''}
                                             <div class="code-area">
@@ -841,6 +851,12 @@
         }
 
         carregarScripts();
+
+        document.querySelectorAll('.script-img img').forEach(img => {
+            const pronto = () => img.parentElement.classList.add('carregada');
+            if (img.complete && img.naturalWidth) pronto();
+            else img.addEventListener('load', pronto);
+        });
     </script>
 </body>
 </html>
